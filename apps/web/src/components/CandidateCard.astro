@@ -1,0 +1,39 @@
+---
+import type { Transient } from "../../lib/api.ts";
+
+interface Props {
+  transient: Transient;
+}
+
+const { transient } = Astro.props as Props;
+const score = Math.round((transient.score ?? 0) * 100) / 100;
+---
+<article class="card">
+  <header>
+    <a href={`/candidates/${transient.id}`}>{transient.id.slice(0, 8)}</a>
+    <span class={`status status-${transient.status}`}>{transient.status}</span>
+  </header>
+  <dl>
+    <div><dt>RA</dt><dd>{transient.raDeg.toFixed(4)}&deg;</dd></div>
+    <div><dt>Dec</dt><dd>{transient.decDeg.toFixed(4)}&deg;</dd></div>
+    <div><dt>Mag</dt><dd>{transient.discoveryMag.toFixed(2)} {transient.band}</dd></div>
+    <div><dt>Score</dt><dd>{score}</dd></div>
+  </dl>
+  <a class="detail-link" href={`/candidates/${transient.id}`}>Open detail &rarr;</a>
+</article>
+
+<style>
+  .card { border: 1px solid #333; border-radius: 8px; padding: 1rem; background: #111; color: #eee; }
+  .card header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .card a { color: #7dd3fc; }
+  .status { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #222; }
+  .status-new { background: #1e3a8a; }
+  .status-confirmed { background: #14532d; }
+  .status-rejected { background: #7f1d1d; }
+  .status-archived { background: #3f3f46; }
+  dl { display: grid; gap: 0.25rem; margin: 0 0 0.75rem; }
+  dl div { display: flex; gap: 0.5rem; }
+  dt { color: #999; width: 3.5rem; }
+  dd { margin: 0; }
+  .detail-link { font-size: 0.875rem; }
+</style>

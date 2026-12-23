@@ -1,0 +1,4 @@
+# workers/analysis has no third-party runtime dependencies (stdlib only).
+# Optional, for faster numerics / notebooks later:
+# numpy>=1.26
+# requests>=2.31

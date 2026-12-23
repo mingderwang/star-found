@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: starfound
+      POSTGRES_PASSWORD: starfound
+      POSTGRES_DB: starfound
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    image: oven/bun:1
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://starfound:starfound@postgres:5432/starfound
+      PORT: "3000"
+    command: bun run apps/api/src/server.ts
+    depends_on:
+      - postgres
+
+  ingestion:
+    image: oven/bun:1
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+    command: bun run services/ingestion/src/index.ts
+
+volumes:
+  pgdata:

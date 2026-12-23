@@ -1,0 +1,13 @@
+node_modules/
+.bun-cache/
+.bun-tmp/
+.tmp/
+.tmp-bun/
+dist/
+.venv/
+*.log
+.env
+__pycache__/
+*.pyc
+.astro/
+package-lock.json

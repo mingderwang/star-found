@@ -1,0 +1,32 @@
+---
+interface Props {
+  status?: string;
+  minScore?: string;
+}
+
+const { status = "", minScore = "" } = Astro.props as Props;
+---
+<form class="filters" method="get" action="/">
+  <label>
+    Status
+    <select name="status">
+      <option value="" selected={status === ""}>All</option>
+      <option value="new" selected={status === "new"}>New</option>
+      <option value="confirmed" selected={status === "confirmed"}>Confirmed</option>
+      <option value="rejected" selected={status === "rejected"}>Rejected</option>
+      <option value="archived" selected={status === "archived"}>Archived</option>
+    </select>
+  </label>
+  <label>
+    Min score
+    <input type="number" name="minScore" min="0" max="1" step="0.05" value={minScore} placeholder="0.0" />
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+<style>
+  .filters { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: 1rem; }
+  label { display: grid; gap: 0.25rem; font-size: 0.875rem; color: #bbb; }
+  select, input, button { padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid #444; background: #111; color: #eee; }
+  button { cursor: pointer; }
+</style>

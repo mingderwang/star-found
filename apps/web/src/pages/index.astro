@@ -1,0 +1,89 @@
+---
+import CandidateCard from "../components/CandidateCard.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { listDetections, listTransients } from "../lib/api.ts";
+
+const status = Astro.url.searchParams.get("status") ?? "";
+const minScoreRaw = Astro.url.searchParams.get("minScore") ?? "";
+const minScore = minScoreRaw === "" ? 0 : Number(minScoreRaw) || 0;
+
+let transients = [];
+let detections = [];
+let apiDown = false;
+
+try {
+  const [t, d] = await Promise.all([listTransients({ limit: 50 }), listDetections(10)]);
+  transients = (t.data ?? []).filter((c) =>
+    (status === "" || c.status === status) && (c.score ?? 0) >= minScore,
+  );
+  detections = d.data ?? [];
+  // list* helpers return empty pages on failure; detect a fully empty
+  // result as "possibly down" only via a health probe.
+  if (t.data.length === 0 && d.data.length === 0) {
+    try {
+      const res = await fetch(`${import.meta.env.PUBLIC_API_URL ?? "http://localhost:3000"}/health`);
+      apiDown = !res.ok;
+    } catch {
+      apiDown = true;
+    }
+  }
+} catch {
+  apiDown = true;
+}
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sky Discovery — Triage Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0a0a0a; color: #eee; margin: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { font-size: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+    .banner { border: 1px solid #a16207; background: #1c1607; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .stats { color: #999; font-size: 0.875rem; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-top: 2rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #222; }
+    th { color: #999; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Sky Discovery — Triage Dashboard</h1>
+  <p class="stats">Discovery triage for transients and detections.</p>
+
+  {apiDown && (
+    <div class="banner" role="alert">
+      <strong>API unavailable.</strong>
+      Showing an empty workspace — check that <code>PUBLIC_API_URL</code> points at a
+      running API, then reload. No data was lost.
+    </div>
+  )}
+
+  <FilterBar status={status} minScore={minScoreRaw} />
+
+  {transients.length === 0 ? (
+    <p>No candidates match the current filters.</p>
+  ) : (
+    <section class="grid">
+      {transients.map((t) => <CandidateCard transient={t} />)}
+    </section>
+  )}
+
+  <h2>Recent detections</h2>
+  {detections.length === 0 ? (
+    <p>No detections available.</p>
+  ) : (
+    <table>
+      <thead><tr><th>ID</th><th>RA</th><th>Dec</th><th>Mag</th><th>Band</th></tr></thead>
+      <tbody>
+        {detections.map((d) => (
+          <tr><td>{d.id.slice(0, 8)}</td><td>{d.raDeg.toFixed(3)}</td><td>{d.decDeg.toFixed(3)}</td><td>{d.mag.toFixed(2)}</td><td>{d.band}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</main>
+</body>
+</html>

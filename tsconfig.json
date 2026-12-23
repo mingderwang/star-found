@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@star-found/shared/*": ["packages/shared/src/*"],
+      "@star-found/contracts": ["packages/contracts/src/index.ts"]
+    }
+  }
+}

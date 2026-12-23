@@ -1,0 +1,11 @@
+{
+  "name": "star-found",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*", "services/*"],
+  "scripts": {
+    "dev:api": "bun run --filter @star-found/api dev",
+    "typecheck": "bun run --filter '*' typecheck"
+  }
+}

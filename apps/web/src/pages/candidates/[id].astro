@@ -1,0 +1,103 @@
+---
+import { getCandidate } from "../../lib/api.ts";
+
+const { id } = Astro.params;
+let detail = null;
+let apiDown = false;
+
+if (id) {
+  try {
+    detail = await getCandidate(id);
+    apiDown = detail === null;
+  } catch {
+    apiDown = true;
+  }
+}
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Candidate {id} — Sky Discovery</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0a0a0a; color: #eee; margin: 0; }
+    main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+    a { color: #7dd3fc; }
+    .cutout { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 1px solid #333;
+      background: radial-gradient(circle at 50% 50%, #1c2a3a 0%, #0a0a0a 65%); display: grid; place-items: center; color: #555; }
+    dl { display: grid; gap: 0.3rem; }
+    dl div { display: flex; gap: 0.5rem; }
+    dt { color: #999; width: 9rem; }
+    dd { margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-top: 1rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #222; }
+    th { color: #999; }
+    .banner { border: 1px solid #a16207; background: #1c1607; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="/">&larr; Back to dashboard</a></p>
+  <h1>Candidate {id?.slice(0, 13)}</h1>
+
+  {apiDown || !detail ? (
+    <div class="banner" role="alert">
+      <strong>Candidate unavailable.</strong>
+      The API is down or this ID does not exist. Check
+      <code>PUBLIC_API_URL</code> and try again.
+    </div>
+  ) : (
+    <>
+      <div class="cutout" aria-label="Cutout placeholder">
+        <span>cutout placeholder — {detail.transient.band} band</span>
+      </div>
+
+      <h2>Scores</h2>
+      <dl>
+        <div><dt>Transient score</dt><dd>{detail.transient.score}</dd></div>
+        <div><dt>Status</dt><dd>{detail.transient.status}</dd></div>
+        <div><dt>Discovery mag</dt><dd>{detail.transient.discoveryMag} {detail.transient.band}</dd></div>
+        <div><dt>Position</dt><dd>{detail.transient.raDeg}, {detail.transient.decDeg}</dd></div>
+        {detail.candidate && (
+          <>
+            <div><dt>SN score</dt><dd>{detail.candidate.score}</dd></div>
+            <div><dt>SN type</dt><dd>{detail.candidate.snType}</dd></div>
+            {detail.candidate.redshift !== undefined && (
+              <div><dt>Redshift</dt><dd>{detail.candidate.redshift}</dd></div>
+            )}
+          </>
+        )}
+      </dl>
+
+      <h2>Archival matches ({detail.archival.length})</h2>
+      {detail.archival.length === 0 ? (
+        <p>No archival cross-matches.</p>
+      ) : (
+        <table>
+          <thead><tr><th>Catalog</th><th>Catalog ID</th><th>Sep (arcsec)</th></tr></thead>
+          <tbody>
+            {detail.archival.map((m) => (
+              <tr><td>{m.catalog}</td><td>{m.catalogId}</td><td>{m.separationArcsec}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2>Light curve ({detail.observations.length})</h2>
+      {detail.observations.length === 0 ? (
+        <p>No observations yet.</p>
+      ) : (
+        <table>
+          <thead><tr><th>MJD</th><th>Mag</th><th>Band</th></tr></thead>
+          <tbody>
+            {detail.observations.map((o) => (
+              <tr><td>{o.mjd}</td><td>{o.mag}{o.magErr ? ` ± ${o.magErr}` : ""}</td><td>{o.band}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )}
+</main>
+</body>
+</html>
